@@ -155,3 +155,7 @@ Normal CI uses deterministic fakes and blocks external provider sockets (`pytest
 - **Ingestion & scale limits:** Extraction has no OCR and can lose table or multi-column layout. Word windows are not exact token budgets, and page boundaries can split context. Exact cosine search favors small-corpus determinism over large-scale ANN throughput. Concurrent ingestions can spend duplicate embedding quota before database deduplication.
 - **Deployment scope:** Delivered for local Docker Compose or a private SSH-tunneled VM demo ([docs/operations.md](docs/operations.md)); no public hosted service, authentication, or multi-turn memory (M5) is part of this release.
 
+
+## Licence
+
+[MIT](LICENSE)
