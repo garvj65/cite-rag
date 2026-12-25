@@ -83,7 +83,9 @@ class KeywordRetriever:
     def search(self, query: str, k: int) -> list[SearchHit]:
         """Return PostgreSQL keyword matches in rank order."""
         return [
-            hit.model_copy(update={"keyword_score": hit.score})
+            hit
+            if hit.keyword_score is not None
+            else hit.model_copy(update={"keyword_score": hit.score})
             for hit in self._repository.keyword_search(self._profile, query, k)
         ]
 

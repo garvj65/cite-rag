@@ -84,6 +84,17 @@ def test_weak_retrieval_spends_no_chat_calls(settings, strategy, score):
     factory.assert_not_called()
 
 
+def test_keyword_answers_only_when_a_passage_holds_every_word(settings):
+    partial = passage(score=0.9, keyword_score=0.0)
+    service, fake, _ = make_service(settings, [partial], model_json(), "keyword")
+    assert service.ask("question").reason == "weak_retrieval"
+    assert not fake.calls
+
+    complete = passage(score=0.01, keyword_score=0.1)
+    service, fake, _ = make_service(settings, [complete], model_json(), "keyword")
+    assert service.ask("question").supported
+
+
 @pytest.mark.parametrize(
     "components",
     [
