@@ -32,7 +32,7 @@ flowchart LR
 ```
 
 - **Ingestion & isolation:** Page-bound 400-word windows overlap by 80 words, preserving document SHA-256, physical PDF page, chunk index, and text offsets. Each index profile isolates its model, embedding dimensions (1536), and chunk settings. Writes are atomic and idempotent.
-- **Hybrid retrieval & evidence gating:** Vector uses exact cosine distance in `pgvector`; keyword uses PostgreSQL English `websearch_to_tsquery` + `ts_rank_cd`; hybrid fuses candidates with RRF (`k=60`). RRF orders passages, while original cosine (`0.35`) and FTS (`0.05`) component scores determine answer eligibility.
+- **Hybrid retrieval & evidence gating:** Vector uses exact cosine distance in `pgvector`; keyword ranks passages by any word with PostgreSQL English `ts_rank`, and keeps a separate every-word `ts_rank_cd` score as evidence for answering; hybrid fuses candidates with RRF (`k=60`). RRF orders passages, while original cosine (`0.35`) and FTS (`0.05`) component scores determine answer eligibility.
 - **Strict verification:** Retrieved passages are serialized as untrusted JSON data. The model must return `{answer, citations:[{doc_id,page,quote}], supported}`. Strict Pydantic validation and whitespace-normalized substring matching against the exact supplied chunks reject malformed or fabricated quotes; any single invalid citation withholds the entire answer.
 - **Scope discipline:** No orchestration framework, OCR, job queue, extra database, uploads, conversation memory, or model tool loop. [Architecture](docs/architecture.md) covers design trade-offs.
 
@@ -111,6 +111,8 @@ Full end-to-end run from [eval/results/20261026_flashlite.md](eval/results/20261
 | Vector | 88.00% | 0.6747 | 24/27 (88.89%) | 5/5 | 19 | 1 | 22.3214 / 133.3919 |
 | Keyword | 6.00% | 0.0800 | N/A (0 proposals) | 5/5 | 0 | 0 | 0.0030 / 0.0042 |
 | Hybrid | 88.00% | 0.7047 | 25/27 (92.59%) | 5/5 | 21 | 0 | 21.2743 / 58.1102 |
+
+**Keyword search has changed since this run.** It now ranks passages by any word of the question, and its retrieval on the same set went from 6.00% to 94.00% Recall@5 (MRR@5 0.0800 to 0.7760). Hybrid has not been rerun with real embeddings yet, so its row above still describes the old version. [Record and limits](eval/results/20261225_any-word-keyword/README.md).
 
 Original per-strategy JSON/Markdown records, checksums, and earlier model attempts remain immutable under [eval/results/](eval/results/README.md).
 
