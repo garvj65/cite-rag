@@ -64,6 +64,26 @@ def test_keyword_stemming_phrases_stopwords_and_safe_query_parsing(engine, corpu
         assert session.scalar(select(func.count()).select_from(Document)) == len(identities)
 
 
+def test_keyword_ranks_a_question_whose_words_are_not_all_in_one_passage(engine, corpus):
+    config, identities = corpus
+    hits = PostgresSearchRepository(engine).keyword_search(
+        indexing_profile(config), "Which orchard grows an apple near the ocean?", 5
+    )
+    assert [hit.doc_id for hit in hits] == identities
+    assert hits[0].score > hits[1].score > hits[2].score > 0
+    # No passage holds every word, so none of them is strong evidence for an answer.
+    assert [hit.keyword_score for hit in hits] == [0.0, 0.0, 0.0]
+
+
+def test_keyword_evidence_score_still_needs_every_word(engine, corpus):
+    config, identities = corpus
+    hits = PostgresSearchRepository(engine).keyword_search(
+        indexing_profile(config), "apple orchard", 5
+    )
+    assert {hit.doc_id for hit in hits} == set(identities[:2])
+    assert all(hit.keyword_score is not None and hit.keyword_score > 0.05 for hit in hits)
+
+
 def test_all_strategies_isolate_index_profiles(engine, corpus, pdf_bytes, tmp_path):
     config, identities = corpus
     different = config.model_copy(update={"chunk_size_words": 6})

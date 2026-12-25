@@ -4,6 +4,12 @@ Release summaries live here; code and deleted milestone reports remain available
 in Git history. Measured benchmark artifacts are preserved under `eval/results/`
 and are never rewritten to reflect a later fix. No Git history is rewritten.
 
+## Unreleased
+
+- Keyword search ranks passages that hold any word of the question. Before, one passage had to
+  hold all of them, so a full question almost never matched. Recall@5 on the development set
+  went from 6% to 94%. The answer gate still needs every word in one passage.
+
 ## Final cleanup — 2026-10-27
 
 - Preserve obligation, uncertainty, conditions, exceptions, and negation in the

@@ -81,10 +81,6 @@ class AnswerService:
         )
         if not retrieval.results:
             return response
-        thresholds = {
-            "vector": self._settings.answer_min_vector_score,
-            "keyword": self._settings.answer_min_keyword_score,
-        }
         if retrieval.strategy == "hybrid":
             # RRF orders candidates; it does not measure strength of evidence.
             eligible = [
@@ -99,9 +95,18 @@ class AnswerService:
                     and hit.keyword_score >= self._settings.answer_min_keyword_score
                 )
             ]
+        elif retrieval.strategy == "keyword":
+            eligible = [
+                hit
+                for hit in retrieval.results
+                if (hit.score if hit.keyword_score is None else hit.keyword_score)
+                >= self._settings.answer_min_keyword_score
+            ]
         else:
             eligible = [
-                hit for hit in retrieval.results if hit.score >= thresholds[retrieval.strategy]
+                hit
+                for hit in retrieval.results
+                if hit.score >= self._settings.answer_min_vector_score
             ]
         if not eligible:
             return response.model_copy(update={"reason": "weak_retrieval"})
