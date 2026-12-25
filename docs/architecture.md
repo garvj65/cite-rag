@@ -54,8 +54,10 @@ retriever through the shared `Retriever.search(query, k)` contract:
 - Vector search embeds the question once and orders the matching profile's
   chunks by exact cosine distance in pgvector. It returns cosine similarity.
 - Keyword search uses a stored generated `tsvector` with a GIN index. Both
-  ingestion and querying explicitly use the English configuration. Queries go
-  through `websearch_to_tsquery` and results use `ts_rank_cd`. Adding migration
+  ingestion and querying explicitly use the English configuration. Passages
+  holding any word of the question are ordered with `ts_rank`. Each hit also carries
+  a `keyword_score` from `websearch_to_tsquery` and `ts_rank_cd`, which is zero unless
+  the passage holds every word. The answer gate uses that second score. Adding migration
   0002 also populates FTS vectors for existing M1 chunks.
 - Hybrid search obtains `max(k, HYBRID_CANDIDATE_K)` candidates from each source
   and applies `sum(1 / (RRF_CONSTANT + rank))`, with one-based ranks. Missing
